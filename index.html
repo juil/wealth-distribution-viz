@@ -1,0 +1,908 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wealth &amp; Income Distribution — US and the World</title>
+<style>html,body{margin:0;padding:0}img{max-width:100%}</style>
+</head>
+<body>
+<style>
+  :root{
+    --plane:#f3f1ec; --surface:#ffffff; --surface-2:#faf9f6;
+    --ink:#16150f; --ink-2:#54524a; --muted:#8a887f;
+    --line:#e3e0d6; --line-strong:#cbc8bc; --ring:rgba(20,19,12,.10);
+    /* ordinal wealth-bracket ramp (poor -> rich), light */
+    --b50:#86b6ef; --m40:#5598e7; --t10:#2a78d6; --t1:#184f95;
+    /* wealth vs income two-hue, light */
+    --wealth:#2a78d6; --income:#eb6834;
+    --accent:#184f95;
+    --pos:#006300;
+    --shadow:0 1px 2px rgba(20,19,12,.05),0 6px 22px rgba(20,19,12,.06);
+    --serif:"Iowan Old Style","Palatino Linotype","Book Antiqua",Palatino,"Hoefler Text",Georgia,serif;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --plane:#0d0e0c; --surface:#17181a; --surface-2:#1e1f20;
+      --ink:#f4f3ee; --ink-2:#c3c2b7; --muted:#8f8d84;
+      --line:#2b2c2a; --line-strong:#3a3b38; --ring:rgba(255,255,255,.10);
+      --b50:#cde2fb; --m40:#86b6ef; --t10:#3987e5; --t1:#1c5cab;
+      --wealth:#3987e5; --income:#d95926;
+      --accent:#86b6ef;
+      --pos:#0ca30c;
+      --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 30px rgba(0,0,0,.5);
+    }
+  }
+  :root[data-theme="light"]{
+    --plane:#f3f1ec; --surface:#ffffff; --surface-2:#faf9f6;
+    --ink:#16150f; --ink-2:#54524a; --muted:#8a887f;
+    --line:#e3e0d6; --line-strong:#cbc8bc; --ring:rgba(20,19,12,.10);
+    --b50:#86b6ef; --m40:#5598e7; --t10:#2a78d6; --t1:#184f95;
+    --wealth:#2a78d6; --income:#eb6834; --accent:#184f95; --pos:#006300;
+    --shadow:0 1px 2px rgba(20,19,12,.05),0 6px 22px rgba(20,19,12,.06);
+  }
+  :root[data-theme="dark"]{
+    --plane:#0d0e0c; --surface:#17181a; --surface-2:#1e1f20;
+    --ink:#f4f3ee; --ink-2:#c3c2b7; --muted:#8f8d84;
+    --line:#2b2c2a; --line-strong:#3a3b38; --ring:rgba(255,255,255,.10);
+    --b50:#cde2fb; --m40:#86b6ef; --t10:#3987e5; --t1:#1c5cab;
+    --wealth:#3987e5; --income:#d95926; --accent:#86b6ef; --pos:#0ca30c;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 30px rgba(0,0,0,.5);
+  }
+
+  *{box-sizing:border-box}
+  body{margin:0}
+  .page{
+    background:var(--plane); color:var(--ink);
+    font-family:var(--sans); line-height:1.6;
+    -webkit-font-smoothing:antialiased; font-smooth:always;
+    padding:0 0 5rem;
+  }
+  .wrap{max-width:1040px; margin:0 auto; padding:0 24px}
+  .narrow{max-width:720px}
+
+  /* ---------- header ---------- */
+  header.hero{padding:64px 0 8px}
+  .eyebrow{font-size:.74rem; letter-spacing:.16em; text-transform:uppercase;
+    color:var(--accent); font-weight:650; margin:0 0 18px}
+  h1{font-family:var(--serif); font-weight:600; letter-spacing:-.01em;
+    font-size:clamp(2.1rem,5.2vw,3.5rem); line-height:1.06; margin:0;
+    text-wrap:balance; color:var(--ink)}
+  h1 em{font-style:italic; color:var(--accent)}
+  .dek{max-width:60ch; font-size:1.12rem; color:var(--ink-2); margin:22px 0 0}
+  .sourceline{font-size:.82rem; color:var(--muted); margin:26px 0 0;
+    padding-top:18px; border-top:1px solid var(--line)}
+  .sourceline b{color:var(--ink-2); font-weight:600}
+
+  /* ---------- key stats ---------- */
+  .stats{display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin:38px 0 8px}
+  @media(max-width:760px){.stats{grid-template-columns:repeat(2,1fr)}}
+  .stat{background:var(--surface); border:1px solid var(--line); border-radius:14px;
+    padding:20px 18px; box-shadow:var(--shadow)}
+  .stat .fig{font-family:var(--serif); font-weight:600; font-size:2.5rem; line-height:1;
+    letter-spacing:-.02em; color:var(--ink)}
+  .stat .fig.hl{color:var(--accent)}
+  .stat .cap{font-size:.82rem; color:var(--ink-2); margin-top:10px}
+  .stat .sub{font-size:.72rem; color:var(--muted); margin-top:3px}
+
+  /* ---------- section ---------- */
+  section{margin-top:64px}
+  .kicker{font-size:.74rem; letter-spacing:.14em; text-transform:uppercase;
+    color:var(--muted); font-weight:650; margin:0 0 10px}
+  h2{font-family:var(--serif); font-weight:600; font-size:clamp(1.5rem,3vw,2rem);
+    line-height:1.12; margin:0; letter-spacing:-.01em; text-wrap:balance}
+  .lead{font-size:1.02rem; color:var(--ink-2); max-width:64ch; margin:16px 0 0}
+
+  .card{background:var(--surface); border:1px solid var(--line); border-radius:16px;
+    box-shadow:var(--shadow); padding:24px; margin-top:26px}
+  figcaption{font-size:.82rem; color:var(--muted); margin-top:16px;
+    padding-top:14px; border-top:1px solid var(--line)}
+
+  /* ---------- controls ---------- */
+  .controls{display:flex; flex-wrap:wrap; gap:18px; align-items:center; margin-bottom:8px}
+  .seg{display:inline-flex; background:var(--surface-2); border:1px solid var(--line);
+    border-radius:10px; padding:3px; gap:2px}
+  .seg button{font-family:inherit; font-size:.82rem; font-weight:550; color:var(--ink-2);
+    background:transparent; border:0; border-radius:7px; padding:6px 14px; cursor:pointer;
+    letter-spacing:.01em; transition:background .15s,color .15s}
+  .seg button:hover{color:var(--ink)}
+  .seg button[aria-pressed="true"]{background:var(--surface); color:var(--ink);
+    box-shadow:0 1px 2px rgba(0,0,0,.12); font-weight:600}
+  .seg-label{font-size:.72rem; letter-spacing:.08em; text-transform:uppercase;
+    color:var(--muted); font-weight:600; margin-right:2px}
+  button:focus-visible,a:focus-visible{outline:2px solid var(--accent); outline-offset:2px; border-radius:6px}
+
+  /* ---------- country chips ---------- */
+  .chips{display:flex; flex-wrap:wrap; gap:8px; margin:0 0 16px}
+  .chip{display:inline-flex; align-items:center; gap:7px; font-family:inherit; font-size:.8rem;
+    font-weight:550; color:var(--ink-2); background:var(--surface-2); border:1px solid var(--line);
+    border-radius:999px; padding:5px 12px; cursor:pointer; transition:background .15s,color .15s,border-color .15s}
+  .chip:hover{color:var(--ink)}
+  .chip[aria-pressed="true"]{background:var(--surface); color:var(--ink); border-color:var(--line-strong);
+    font-weight:650; box-shadow:0 1px 2px rgba(0,0,0,.1)}
+  .chip .cdot{width:10px; height:10px; border-radius:50%; box-shadow:0 0 0 1px var(--ring); flex:0 0 auto}
+  .panels{display:flex; gap:22px}
+  .panels>div{flex:1 1 0; min-width:0}
+  .panel-h{font-size:.72rem; letter-spacing:.08em; text-transform:uppercase; color:var(--muted);
+    font-weight:650; text-align:center; margin:0 0 4px}
+  @media(max-width:640px){.panels{flex-direction:column}}
+
+  /* ---------- legend ---------- */
+  .legend{display:flex; flex-wrap:wrap; gap:16px; margin:2px 0 20px}
+  .legend .item{display:inline-flex; align-items:center; gap:8px; font-size:.84rem; color:var(--ink-2)}
+  .legend .sw{width:14px; height:14px; border-radius:4px; box-shadow:0 0 0 1px var(--ring)}
+  .legend .sw.dot{border-radius:50%}
+
+  /* ---------- stacked bars (chart A) ---------- */
+  .stack-row{display:grid; grid-template-columns:96px 1fr; gap:14px; align-items:center; margin:11px 0}
+  .stack-name{font-size:.9rem; font-weight:600; text-align:right; color:var(--ink)}
+  .stack-name span{display:block; font-size:.7rem; font-weight:500; color:var(--muted)}
+  .bar{display:flex; height:34px; gap:2px; width:100%}
+  .seg-fill{flex:0 1 auto; min-width:0; height:100%; display:flex; align-items:center;
+    justify-content:center; overflow:hidden; position:relative; cursor:default;
+    transition:filter .12s}
+  .seg-fill:hover{filter:brightness(1.06)}
+  .seg-fill:first-child{border-top-left-radius:6px; border-bottom-left-radius:6px}
+  .seg-fill:last-child{border-top-right-radius:6px; border-bottom-right-radius:6px}
+  .seg-fill .lbl{font-size:.72rem; font-weight:650; font-variant-numeric:tabular-nums;
+    color:#fff; text-shadow:0 1px 1px rgba(0,0,0,.35); white-space:nowrap}
+  .scale-row{display:grid; grid-template-columns:96px 1fr; gap:14px; margin-top:6px}
+  .scale-ticks{display:flex; justify-content:space-between; font-size:.7rem;
+    color:var(--muted); font-variant-numeric:tabular-nums}
+
+  /* ---------- svg charts ---------- */
+  .chart-svg{width:100%; height:auto; display:block; overflow:visible}
+  .chart-svg text{font-family:var(--sans); fill:var(--muted)}
+  .grid line{stroke:var(--line); stroke-width:1}
+  .axis line,.chart-svg .axisln{stroke:var(--line-strong); stroke-width:1}
+  .bar-rect{transition:opacity .12s}
+  .bar-rect:hover{opacity:.82}
+  .dumb-line{stroke:var(--line-strong); stroke-width:2}
+  .dumb-dot{stroke:var(--surface); stroke-width:2}
+  .axis-title{font-size:11px; fill:var(--muted); letter-spacing:.04em; text-transform:uppercase; font-weight:600}
+
+  /* ---------- tooltip ---------- */
+  #tip{position:fixed; z-index:50; pointer-events:none; opacity:0; transform:translateY(4px);
+    transition:opacity .1s; background:var(--surface); color:var(--ink);
+    border:1px solid var(--line-strong); border-radius:10px; box-shadow:var(--shadow);
+    padding:10px 12px; font-size:.8rem; max-width:240px}
+  #tip.on{opacity:1; transform:translateY(0)}
+  #tip .tt{font-weight:700; margin-bottom:6px; font-size:.84rem}
+  #tip .tr{display:flex; justify-content:space-between; gap:14px; margin:2px 0;
+    font-variant-numeric:tabular-nums; color:var(--ink-2)}
+  #tip .tr b{color:var(--ink); font-weight:650}
+  #tip .tsw{display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:6px}
+
+  /* ---------- composition cards ---------- */
+  .comp-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-top:26px}
+  @media(max-width:900px){.comp-grid{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:520px){.comp-grid{grid-template-columns:1fr}}
+  .comp{background:var(--surface); border:1px solid var(--line); border-radius:14px;
+    padding:20px 18px; box-shadow:var(--shadow); position:relative; overflow:hidden}
+  .comp::before{content:""; position:absolute; left:0; top:0; bottom:0; width:5px}
+  .comp.c-b50::before{background:var(--b50)} .comp.c-m40::before{background:var(--m40)}
+  .comp.c-t10::before{background:var(--t10)} .comp.c-t1::before{background:var(--t1)}
+  .comp h3{margin:0 0 2px; font-size:1.02rem; font-weight:700; color:var(--ink)}
+  .comp .who{font-size:.74rem; color:var(--muted); margin-bottom:14px; font-weight:500}
+  .comp .nw{font-family:var(--serif); font-size:1.5rem; font-weight:600; color:var(--ink); line-height:1}
+  .comp .nwc{font-size:.7rem; color:var(--muted); margin:4px 0 14px}
+  .comp ul{margin:0; padding:0; list-style:none}
+  .comp li{font-size:.83rem; color:var(--ink-2); padding:6px 0; border-top:1px solid var(--line);
+    display:flex; gap:8px; align-items:baseline}
+  .comp li:first-child{border-top:0}
+  .comp li .p{font-variant-numeric:tabular-nums; font-weight:700; color:var(--ink);
+    min-width:34px; font-size:.82rem}
+
+  /* ---------- data table ---------- */
+  table.data{width:100%; border-collapse:collapse; font-size:.84rem; margin-top:8px;
+    font-variant-numeric:tabular-nums}
+  table.data caption{text-align:left; font-size:.8rem; color:var(--muted); margin-bottom:10px}
+  table.data th,table.data td{padding:8px 10px; text-align:right; border-bottom:1px solid var(--line)}
+  table.data th:first-child,table.data td:first-child{text-align:left}
+  table.data thead th{color:var(--muted); font-weight:600; font-size:.74rem;
+    text-transform:uppercase; letter-spacing:.04em; border-bottom:1px solid var(--line-strong)}
+  table.data tbody th{font-weight:600; color:var(--ink)}
+  .tbl-wrap{overflow-x:auto; margin-top:20px}
+  details.tbl{margin-top:18px}
+  details.tbl summary{cursor:pointer; font-size:.84rem; color:var(--accent); font-weight:600;
+    list-style:none; display:inline-flex; align-items:center; gap:6px}
+  details.tbl summary::-webkit-details-marker{display:none}
+  details.tbl summary::before{content:"▸"; transition:transform .15s}
+  details.tbl[open] summary::before{transform:rotate(90deg)}
+
+  /* ---------- caveats ---------- */
+  .caveats{columns:2; column-gap:34px; margin-top:24px}
+  @media(max-width:720px){.caveats{columns:1}}
+  .cav{break-inside:avoid; margin:0 0 20px; padding-left:16px; border-left:2px solid var(--line-strong)}
+  .cav h4{margin:0 0 5px; font-size:.92rem; color:var(--ink); font-weight:700}
+  .cav p{margin:0; font-size:.86rem; color:var(--ink-2)}
+  footer.src{margin-top:56px; padding-top:22px; border-top:1px solid var(--line); font-size:.82rem; color:var(--muted)}
+  footer.src a{color:var(--accent); text-decoration:none; border-bottom:1px solid var(--ring)}
+  footer.src a:hover{border-bottom-color:var(--accent)}
+  .note-inline{background:var(--surface-2); border:1px solid var(--line); border-radius:12px;
+    padding:14px 18px; font-size:.88rem; color:var(--ink-2); margin-top:20px}
+  .note-inline b{color:var(--ink)}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="page">
+<div id="tip" role="status" aria-live="polite"></div>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Wealth &amp; Income Distribution · US · UK · Russia · China · India · Africa · World</p>
+    <h1>How wealth and income are <em>distributed</em>.</h1>
+    <p class="dek">Shares of wealth and income held by the bottom 50%, middle 40%, top 10% and top 1% across the United States, United Kingdom, Russia, China, India, Africa and the world — on linear and logarithmic scales, with wealth compared to income and the asset composition of each bracket.</p>
+    <p class="sourceline"><b>Source:</b> World Inequality Report 2022 / WID.world, figures ≈2021. Shares are % of total household <b>wealth</b> (net worth) or pre-tax national <b>income</b>. "Africa" = Sub-Saharan Africa. Figures are rounded; see caveats for methodology.</p>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="stats">
+    <div class="stat"><div class="fig hl">76%</div><div class="cap">Share of world wealth held by the top 10%</div><div class="sub">Bottom 50% hold ~2%</div></div>
+    <div class="stat"><div class="fig">1.5%</div><div class="cap">Share of US wealth held by the bottom 50%</div><div class="sub">Middle 40% hold ~28%</div></div>
+    <div class="stat"><div class="fig hl">38%</div><div class="cap">Share of world wealth held by the top 1%</div><div class="sub">Top 1% income share: ~19%</div></div>
+    <div class="stat"><div class="fig">2×</div><div class="cap">Top-10% wealth share vs. income share, world</div><div class="sub">76% of wealth vs. 52% of income</div></div>
+  </div>
+</div>
+
+<!-- ============ SECTION 2: LINEAR VS LOG ============ -->
+<section>
+  <div class="wrap">
+    <p class="kicker">The wealth ladder</p>
+    <h2>What a typical adult in each bracket owns</h2>
+    <p class="lead">Each line is a country; the curve climbs from the average adult in the bottom 50% to the average adult in the top 1%. The y-axis is a dollar amount — average <b>wealth per adult</b> (or income, via the toggle), not a share. Because the top of the ladder is thousands of times higher than the bottom, a <b>logarithmic</b> axis is needed to see every bracket at once; linear, side-by-side and overlaid views are there too. Isolate any single country, or switch Type to <b>Bars</b> for the share-of-total view.</p>
+
+    <figure class="card">
+      <div class="controls">
+        <div data-when="both"><span class="seg-label">Type</span>
+          <div class="seg" id="segB_t" role="group" aria-label="Choose chart type">
+            <button data-t="line" aria-pressed="true">Line</button>
+            <button data-t="bars" aria-pressed="false">Bars</button>
+          </div>
+        </div>
+        <div data-when="both"><span class="seg-label">Measure</span>
+          <div class="seg" id="segB_m" role="group" aria-label="Choose measure">
+            <button data-m="wealth" aria-pressed="true">Wealth</button>
+            <button data-m="income" aria-pressed="false">Income</button>
+          </div>
+        </div>
+        <div data-when="bars"><span class="seg-label">Scale</span>
+          <div class="seg" id="segB_s" role="group" aria-label="Choose scale">
+            <button data-s="linear" aria-pressed="true">Linear</button>
+            <button data-s="log" aria-pressed="false">Log</button>
+          </div>
+        </div>
+        <div data-when="line"><span class="seg-label">View</span>
+          <div class="seg" id="segB_v" role="group" aria-label="Choose scale view">
+            <button data-v="linear" aria-pressed="false">Linear</button>
+            <button data-v="log" aria-pressed="true">Log</button>
+            <button data-v="side" aria-pressed="false">Side&nbsp;by&nbsp;side</button>
+            <button data-v="overlay" aria-pressed="false">Overlay</button>
+          </div>
+        </div>
+      </div>
+      <div class="chips" id="segB_c" data-when="line" role="group" aria-label="Choose country"></div>
+      <div class="legend" id="legendB"></div>
+      <div id="chartB"></div>
+      <figcaption id="capB">One smoothed curve per country: average wealth per adult in each bracket (US$, ≈2021), logarithmic scale.</figcaption>
+    </figure>
+    <div class="note-inline"><b>Reading a logarithmic scale:</b> equal distances represent equal ratios, not equal amounts. Linear axes preserve differences in magnitude; logarithmic axes preserve differences in ratio. Both views use the same underlying data.</div>
+  </div>
+</section>
+
+<!-- ============ SECTION 1: SHAPE ============ -->
+<section>
+  <div class="wrap">
+    <p class="kicker">Distribution by group</p>
+    <h2>Four brackets, one hundred percent</h2>
+    <p class="lead">Each population is divided into the bottom 50%, middle 40% and top 10%, with the top 1% shown separately within the top 10%. Each bar sums to 100%. Use the toggle to switch between <b>wealth</b> (net worth) and <b>income</b> (annual, pre-tax).</p>
+
+    <figure class="card">
+      <div class="controls">
+        <span class="seg-label">Measure</span>
+        <div class="seg" id="segA" role="group" aria-label="Choose measure">
+          <button data-m="wealth" aria-pressed="true">Wealth</button>
+          <button data-m="income" aria-pressed="false">Income</button>
+        </div>
+      </div>
+      <div class="legend" id="legendA"></div>
+      <div id="chartA"></div>
+      <div class="scale-row"><div></div><div class="scale-ticks">
+        <span>0%</span><span>20%</span><span>40%</span><span>60%</span><span>80%</span><span>100%</span>
+      </div></div>
+      <figcaption id="capA">Wealth: share of total household net worth by group, ≈2021. The darkest slice (top 1%) is a subset of the top 10%.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ============ SECTION 3: WEALTH VS INCOME ============ -->
+<section>
+  <div class="wrap">
+    <p class="kicker">Wealth and income</p>
+    <h2>Wealth compared with income</h2>
+    <p class="lead">Income is an annual flow; wealth is an accumulated stock of assets net of debts. Across these economies, top-bracket wealth shares exceed top-bracket income shares, and bottom-50% wealth shares fall below their income shares. Each line below shows the difference between the two measures for one group.</p>
+
+    <figure class="card">
+      <div class="legend" id="legendC"></div>
+      <div id="chartC"></div>
+      <figcaption>Each row shows one geography's <b>wealth</b> share (blue) and <b>income</b> share (orange) for the group, connected by a line marking the difference. For the top 10% the wealth share exceeds the income share; for the bottom 50% the wealth share falls below the income share.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ============ SECTION 4: COMPOSITION ============ -->
+<section>
+  <div class="wrap">
+    <p class="kicker">Asset composition</p>
+    <h2>Composition of wealth by bracket</h2>
+    <p class="lead">Households with similar net worth can hold different types of assets. The cards below describe the typical asset mix of each bracket. Percentages are illustrative of a rich-country (US-style) pattern and vary by country (see caveats).</p>
+
+    <div class="comp-grid">
+      <div class="comp c-b50">
+        <h3>The bottom 50%</h3>
+        <div class="who">Poorest half of households</div>
+        <div class="nw">~0 – negative</div>
+        <div class="nwc">net worth, often below zero</div>
+        <ul>
+          <li><span class="p">—</span> Cash and checking/savings balances; a vehicle</li>
+          <li><span class="p">—</span> Debt often comparable to or exceeding assets: student loans, credit cards, auto loans</li>
+          <li><span class="p">~0%</span> Financial-market assets (stocks, funds)</li>
+          <li><span class="p">—</span> Little appreciating asset ownership</li>
+        </ul>
+      </div>
+      <div class="comp c-m40">
+        <h3>The middle 40%</h3>
+        <div class="who">The "wealth middle class"</div>
+        <div class="nw">Home equity</div>
+        <div class="nwc">is the largest component</div>
+        <ul>
+          <li><span class="p">~60%</span> Home equity — the largest single asset</li>
+          <li><span class="p">~25%</span> Pensions &amp; retirement accounts (401k, ISAs)</li>
+          <li><span class="p">low</span> Deposits; modest direct stock holdings</li>
+          <li><span class="p">—</span> Assets are largely illiquid and concentrated in housing</li>
+        </ul>
+      </div>
+      <div class="comp c-t10">
+        <h3>The top 10%</h3>
+        <div class="who">The affluent / professional class</div>
+        <div class="nw">Diversified</div>
+        <div class="nwc">across asset types</div>
+        <ul>
+          <li><span class="p">large</span> Financial assets — stocks, bonds, mutual/index funds</li>
+          <li><span class="p">rising</span> Business equity and investment / second-home real estate</li>
+          <li><span class="p">—</span> Primary home is a minority of net worth</li>
+          <li><span class="p">—</span> Capital income is a larger share of the total</li>
+        </ul>
+      </div>
+      <div class="comp c-t1">
+        <h3>The top 1%</h3>
+        <div class="who">The owner class (&amp; the 0.1%)</div>
+        <div class="nw">Ownership</div>
+        <div class="nwc">of companies &amp; capital</div>
+        <ul>
+          <li><span class="p">dominant</span> Corporate equities and private business equity</li>
+          <li><span class="p">large</span> Stock options / founder &amp; carried equity; financial assets</li>
+          <li><span class="p">—</span> Most of the total is capital, not labour income</li>
+          <li><span class="p">—</span> Asset appreciation is the main driver of growth</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SECTION 5: DATA + CAVEATS ============ -->
+<section>
+  <div class="wrap narrow">
+    <p class="kicker">Notes on the data</p>
+    <h2>Caveats &amp; method</h2>
+    <div class="caveats">
+      <div class="cav"><h4>Dollar figures are derived</h4><p>The absolute $ in the tooltips apply the WID shares to external ≈2021 totals — household wealth from Credit Suisse's Global Wealth Report (≈$464T global; "Africa" uses a whole-continent ≈$2.1T figure) and national income approximated by nominal GDP. "Per adult" divides a bracket's pool by its share of adults. Mixing sources makes these order-of-magnitude, nominal USD — not precise.</p></div>
+      <div class="cav"><h4>Wealth and income are distinct</h4><p>Two different datasets. Wealth shares are net worth (assets − debts); income shares are pre-tax national income. The two measures are not directly comparable.</p></div>
+      <div class="cav"><h4>Top 1% ⊂ Top 10%</h4><p>The top 1% is a subset of the top 10%, not additional to it. The four brackets that sum to 100% are Bottom 50 + Middle 40 + (Top 10 minus Top 1) + Top 1.</p></div>
+      <div class="cav"><h4>"Africa" = Sub-Saharan Africa</h4><p>A continent-wide figure covers a wide range of national outcomes (for example, South Africa ranks among the most unequal). It is a regional aggregate, not a single country.</p></div>
+      <div class="cav"><h4>WID vs. national surveys</h4><p>WID combines tax, survey and national-accounts data and adjusts for hidden top wealth, so its top shares tend to be higher than survey-only sources. For the UK, the ONS reports the top 10% at ~43% of wealth, while WID-style estimates are nearer 57%.</p></div>
+      <div class="cav"><h4>China is deflator-sensitive</h4><p>WID notes that Chinese series are sensitive to PPP, deflator and growth-method choices. All geographies here are drawn from one database rather than spliced across sources.</p></div>
+      <div class="cav"><h4>Offshore wealth is under-counted</h4><p>Assets held in tax havens are difficult to measure and are concentrated at the top, so top shares may be understated.</p></div>
+      <div class="cav"><h4>Composition is illustrative</h4><p>The asset-composition percentages describe a US/rich-country pattern (Fed SCF/DFA). In China and India, housing is a larger share of middle-bracket wealth; the exact splits differ by country.</p></div>
+      <div class="cav"><h4>Rounded &amp; point-in-time</h4><p>Figures are rounded to whole or half points and reflect ≈2021. They change year to year and are best used for scale rather than precise decimals.</p></div>
+    </div>
+
+    <details class="tbl">
+      <summary>Show the underlying data table</summary>
+      <div class="tbl-wrap">
+        <table class="data" id="dataTable">
+          <caption>Shares (%) of total household wealth and pre-tax national income by group, ≈2021. Source: World Inequality Report 2022 / WID.world.</caption>
+        </table>
+      </div>
+    </details>
+
+    <footer class="src">
+      Data: <a href="https://wir2022.wid.world/executive-summary/">World Inequality Report 2022</a> ·
+      <a href="https://wid.world/world/">WID.world</a> · US detail cross-checked against the
+      <a href="https://www.federalreserve.gov/releases/z1/dataviz/dfa/index.html">Federal Reserve Distributional Financial Accounts</a>.
+      Composition of household wealth by bracket informed by the Fed Survey of Consumer Finances / DFA.
+      Absolute-dollar context: total household wealth from the <a href="https://www.credit-suisse.com/about-us/en/reports-research/global-wealth-report.html">Credit Suisse Global Wealth Report 2022</a>; national income approximated by nominal GDP (IMF / World Bank).
+      Verify against the primary sources before citing.
+    </footer>
+  </div>
+</section>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  // ---------------- DATA (WIR 2022 / WID, ~2021) ----------------
+  var GEO = [
+    {k:"us", name:"United States", short:"US"},
+    {k:"uk", name:"United Kingdom", short:"UK"},
+    {k:"ru", name:"Russia", short:"Russia"},
+    {k:"cn", name:"China", short:"China"},
+    {k:"in", name:"India", short:"India"},
+    {k:"af", name:"Africa", short:"Africa", sub:"Sub-Saharan"},
+    {k:"wo", name:"World", short:"World"}
+  ];
+  var DATA = {
+    wealth:{
+      us:{b50:1.5,m40:27.5,t10:71,t1:35},
+      uk:{b50:5,  m40:38,  t10:57,t1:21},
+      ru:{b50:3,  m40:23,  t10:74,t1:48},
+      cn:{b50:6,  m40:26,  t10:68,t1:31},
+      in:{b50:6,  m40:29,  t10:65,t1:33},
+      af:{b50:2,  m40:24,  t10:74,t1:44},
+      wo:{b50:2,  m40:22,  t10:76,t1:38}
+    },
+    income:{
+      us:{b50:13.5,m40:41,  t10:45.5,t1:19},
+      uk:{b50:20,  m40:44,  t10:36,  t1:13},
+      ru:{b50:17,  m40:36,  t10:47,  t1:24},
+      cn:{b50:14,  m40:44,  t10:42,  t1:14},
+      in:{b50:13,  m40:30,  t10:57,  t1:22},
+      af:{b50:9,   m40:35,  t10:56,  t1:19},
+      wo:{b50:8.5, m40:39.5,t10:52,  t1:19}
+    }
+  };
+  var BRACKETS = [
+    {k:"b50", label:"Bottom 50%", short:"Btm 50", cvar:"--b50"},
+    {k:"m40", label:"Middle 40%", short:"Mid 40", cvar:"--m40"},
+    {k:"t10", label:"Top 10%",    short:"Top 10", cvar:"--t10"},
+    {k:"t1",  label:"Top 1%",     short:"Top 1",  cvar:"--t1"}
+  ];
+  // ---- absolute-dollar context (nominal USD, ~2021) ----
+  // Wealth totals: Credit Suisse Global Wealth Report 2022 (Africa uses the whole-continent
+  // ~$2.1T private-wealth figure). Income totals approximated by nominal GDP (IMF/World Bank).
+  // These are applied to the WID shares to give a rough magnitude; sources differ (see caveats).
+  var TOTALS={
+    wealth:{us:145.8e12,uk:20.0e12,ru:3.1e12,cn:85.1e12,in:14.2e12,af:2.1e12,wo:463.6e12},
+    income:{us:23.3e12, uk:3.13e12,ru:1.84e12,cn:17.8e12,in:3.15e12,af:2.7e12,wo:96.5e12}
+  };
+  var ADULTS={us:258e6,uk:53e6,ru:114e6,cn:1100e6,in:950e6,af:730e6,wo:5300e6};
+  var FRAC={b50:0.5,m40:0.4,t10:0.1,t10x:0.09,t1:0.01};
+  function fmtUSD(v){
+    var a=Math.abs(v);
+    if(a>=1e12)return "$"+(v/1e12).toFixed(a>=1e13?0:1).replace(/\.0$/,"")+"T";
+    if(a>=1e9) return "$"+(v/1e9 ).toFixed(a>=1e10?0:1).replace(/\.0$/,"")+"B";
+    if(a>=1e6) return "$"+(v/1e6 ).toFixed(a>=1e7 ?0:1).replace(/\.0$/,"")+"M";
+    if(a>=1e3) return "$"+Math.round(v/1e3)+"k";
+    return "$"+Math.round(v);
+  }
+  // returns the two tooltip rows for absolute $ (avg per adult + group total)
+  function absLines(measure,gkey,bkey,share){
+    var total=TOTALS[measure][gkey], frac=FRAC[bkey]||0.1;
+    var groupTotal=share/100*total, perAdult=groupTotal/(ADULTS[gkey]*frac);
+    var per=measure==="income"?"/yr":"";
+    return "<div class='tr'><span>≈ per adult</span><b>"+fmtUSD(perAdult)+per+"</b></div>"+
+           "<div class='tr'><span>group total</span><b>"+fmtUSD(groupTotal)+"</b></div>";
+  }
+  var SVGNS="http://www.w3.org/2000/svg";
+  function cv(name){return getComputedStyle(document.documentElement).getPropertyValue(name).trim();}
+  function el(t,a,kids){var e=document.createElement(t);if(a)for(var k in a){if(k==="html")e.innerHTML=a[k];else e.setAttribute(k,a[k]);}if(kids)kids.forEach(function(c){e.appendChild(c);});return e;}
+  function svg(t,a){var e=document.createElementNS(SVGNS,t);if(a)for(var k in a)e.setAttribute(k,a[k]);return e;}
+  function fmt(v){return (Math.round(v*10)/10)+"%";}
+  function contrastInk(hex){
+    hex=hex.replace("#","");if(hex.length===3)hex=hex.split("").map(function(c){return c+c;}).join("");
+    var r=parseInt(hex.substr(0,2),16)/255,g=parseInt(hex.substr(2,2),16)/255,b=parseInt(hex.substr(4,2),16)/255;
+    function lin(c){return c<=.03928?c/12.92:Math.pow((c+.055)/1.055,2.4);}
+    var L=.2126*lin(r)+.7152*lin(g)+.0722*lin(b);
+    return L>.5?"#111":"#fff";
+  }
+
+  // ---------------- tooltip ----------------
+  var tip=document.getElementById("tip");
+  function showTip(html,ev){tip.innerHTML=html;tip.classList.add("on");moveTip(ev);}
+  function moveTip(ev){var x=ev.clientX,y=ev.clientY,w=tip.offsetWidth,h=tip.offsetHeight;
+    var nx=x+16,ny=y+16; if(nx+w>window.innerWidth-8)nx=x-w-16; if(ny+h>window.innerHeight-8)ny=y-h-16;
+    tip.style.left=nx+"px";tip.style.top=ny+"px";}
+  function hideTip(){tip.classList.remove("on");}
+
+  function bracketColor(k){return cv({b50:"--b50",m40:"--m40",t10:"--t10",t1:"--t1"}[k]);}
+
+  // ---------------- LEGENDS ----------------
+  function bracketLegend(elm){elm.innerHTML="";BRACKETS.forEach(function(b){
+    var it=el("span",{"class":"item"});var sw=el("span",{"class":"sw"});sw.style.background="var("+b.cvar+")";
+    it.appendChild(sw);it.appendChild(document.createTextNode(b.label));elm.appendChild(it);});}
+  function measureLegend(elm){elm.innerHTML="";
+    [["Wealth","--wealth","sw"],["Income","--income","sw dot"]].forEach(function(p){
+      var it=el("span",{"class":"item"});var sw=el("span",{"class":p[2]});sw.style.background="var("+p[1]+")";
+      it.appendChild(sw);it.appendChild(document.createTextNode(p[0]+" share"));elm.appendChild(it);});}
+
+  // ---------------- CHART A: 100% stacked ----------------
+  var stateA={measure:"wealth"};
+  function renderA(){
+    var host=document.getElementById("chartA");host.innerHTML="";
+    var d=DATA[stateA.measure];
+    GEO.forEach(function(g){
+      var row=g[stateA.measure]||d[g.k];var r=d[g.k];
+      var t10ex=Math.max(0,r.t10-r.t1);
+      var segs=[["b50",r.b50],["m40",r.m40],["t10x",t10ex],["t1",r.t1]];
+      var rowEl=el("div",{"class":"stack-row"});
+      var nm=el("div",{"class":"stack-name",html:g.name+(g.sub?"<span>"+g.sub+"</span>":"")});
+      var bar=el("div",{"class":"bar","role":"img",
+        "aria-label":g.name+": bottom 50% "+fmt(r.b50)+", middle 40% "+fmt(r.m40)+", top 10% "+fmt(r.t10)+", top 1% "+fmt(r.t1)});
+      segs.forEach(function(s){
+        var key=s[0], val=s[1];
+        var colorKey = key==="t10x" ? "t10" : key;
+        var labelName = key==="t10x" ? "Top 10% (excl. 1%)" : ({b50:"Bottom 50%",m40:"Middle 40%",t1:"Top 1%"})[key];
+        var f=el("div",{"class":"seg-fill"});
+        f.style.flexBasis=val+"%";
+        var fillHex=cv("--"+colorKey);
+        f.style.background=fillHex;
+        if(val>=7){var l=el("span",{"class":"lbl"});l.textContent=Math.round(val)+"";
+          var ink=contrastInk(fillHex); l.style.color=ink;
+          l.style.textShadow=ink==="#fff"?"0 1px 1px rgba(0,0,0,.35)":"none";
+          f.appendChild(l);}
+        (function(nm2,realVal,bkey){
+          f.addEventListener("mouseenter",function(ev){
+            showTip("<div class='tt'>"+g.name+"</div>"+
+              "<div class='tr'><span><span class='tsw' style='background:"+fillHex+"'></span>"+nm2+" ("+stateA.measure+")</span><b>"+fmt(realVal)+"</b></div>"+
+              absLines(stateA.measure,g.k,bkey,realVal),ev);});
+          f.addEventListener("mousemove",moveTip);f.addEventListener("mouseleave",hideTip);
+        })(labelName, key==="t10x"?t10ex:val, key);
+        bar.appendChild(f);
+      });
+      rowEl.appendChild(nm);rowEl.appendChild(bar);host.appendChild(rowEl);
+    });
+    document.getElementById("capA").innerHTML = stateA.measure==="wealth"
+      ? "Wealth: share of total household net worth by group, ≈2021. The darkest slice (top 1%) is a subset of the top 10%."
+      : "Income: share of pre-tax national income by group, ≈2021. The bottom-50% share is larger than in the wealth view.";
+  }
+
+  // ---------------- CHART B ----------------
+  var stateB={type:"line",measure:"wealth",scale:"linear",country:"all",view:"log"};
+  // country categorical palette (validated as a set), by effective theme
+  var CPAL={
+    light:["#2a78d6","#1baf7a","#eda100","#008300","#4a3aa7","#e34948","#e87ba4"],
+    dark: ["#3987e5","#199e70","#c98500","#008300","#9085e9","#e66767","#d55181"]
+  };
+  function effTheme(){
+    var dt=document.documentElement.getAttribute("data-theme");
+    if(dt==="dark"||dt==="light")return dt;
+    return window.matchMedia&&window.matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light";
+  }
+  function countryColor(i){return CPAL[effTheme()][i];}
+
+  // monotone-cubic smoothing (Fritsch–Carlson) in screen space — smooth, no overshoot
+  function smoothPath(pts){
+    var n=pts.length; if(n<2)return n?("M"+pts[0].x+","+pts[0].y):"";
+    var dx=[],m=[],i;
+    for(i=0;i<n-1;i++){dx[i]=pts[i+1].x-pts[i].x;m[i]=(pts[i+1].y-pts[i].y)/dx[i];}
+    var t=[]; t[0]=m[0]; t[n-1]=m[n-2];
+    for(i=1;i<n-1;i++){t[i]=(m[i-1]*m[i]<=0)?0:(m[i-1]+m[i])/2;}
+    for(i=0;i<n-1;i++){
+      if(m[i]===0){t[i]=0;t[i+1]=0;continue;}
+      var a=t[i]/m[i],b=t[i+1]/m[i],hh=Math.sqrt(a*a+b*b);
+      if(hh>3){var s=3/hh;t[i]=s*a*m[i];t[i+1]=s*b*m[i];}
+    }
+    var d="M"+pts[0].x.toFixed(1)+","+pts[0].y.toFixed(1);
+    for(i=0;i<n-1;i++){
+      var h=dx[i], c1x=pts[i].x+h/3, c1y=pts[i].y+t[i]*h/3, c2x=pts[i+1].x-h/3, c2y=pts[i+1].y-t[i+1]*h/3;
+      d+=" C"+c1x.toFixed(1)+","+c1y.toFixed(1)+" "+c2x.toFixed(1)+","+c2y.toFixed(1)+" "+pts[i+1].x.toFixed(1)+","+pts[i+1].y.toFixed(1);
+    }
+    return d;
+  }
+
+  function tipBar(g,b,v){
+    return "<div class='tt'>"+g.name+"</div>"+
+      "<div class='tr'><span><span class='tsw' style='background:"+bracketColor(b.k)+"'></span>"+b.label+" ("+stateB.measure+")</span><b>"+fmt(v)+"</b></div>"+
+      absLines(stateB.measure,g.k,b.k,v);
+  }
+  function tipCountry(g,b,v,color){
+    return "<div class='tt'><span class='tsw' style='background:"+color+"'></span>"+g.name+"</div>"+
+      "<div class='tr'><span>"+b.label+" ("+stateB.measure+")</span><b>"+fmt(v)+"</b></div>"+
+      absLines(stateB.measure,g.k,b.k,v);
+  }
+
+  function renderB(){
+    var host=document.getElementById("chartB");host.innerHTML="";
+    if(stateB.type==="bars")renderBars(host); else renderLine(host);
+    updateCapB();
+  }
+
+  // -------- bars: x = country, series = bracket --------
+  function renderBars(host){
+    var d=DATA[stateB.measure];
+    var W=920,H=440,mL=44,mR=14,mT=14,mB=64;
+    var iw=W-mL-mR, ih=H-mT-mB;
+    var s=svg("svg",{viewBox:"0 0 "+W+" "+H,"class":"chart-svg",role:"img",
+      "aria-label":"Grouped bar chart of "+stateB.measure+" shares by bracket for each country, "+stateB.scale+" scale"});
+    var isLog=stateB.scale==="log";
+    var COL={b50:cv("--b50"),m40:cv("--m40"),t10:cv("--t10"),t1:cv("--t1")};
+    var SURF=cv("--surface");
+    var yMin=isLog?1:0;
+    function yScale(v){
+      if(isLog){var lv=Math.log10(Math.max(v,yMin)),lo=Math.log10(yMin),hi=Math.log10(100);
+        return mT+ih-(lv-lo)/(hi-lo)*ih;}
+      return mT+ih-(v/80)*ih;
+    }
+    var ticks=isLog?[1,2,5,10,20,50,100]:[0,20,40,60,80];
+    var grid=svg("g",{"class":"grid"});
+    ticks.forEach(function(t){var y=yScale(t);
+      grid.appendChild(svg("line",{x1:mL,y1:y,x2:W-mR,y2:y}));
+      var tx=svg("text",{x:mL-8,y:y+3,"text-anchor":"end","font-size":"11"});tx.textContent=t+"%";grid.appendChild(tx);});
+    s.appendChild(grid);
+    s.appendChild(svg("line",{x1:mL,y1:mT+ih,x2:W-mR,y2:mT+ih,"class":"axisln"}));
+    var groupW=iw/GEO.length;
+    GEO.forEach(function(g,gi){
+      var cx=mL+gi*groupW+groupW/2;
+      var lab=svg("text",{x:cx.toFixed(1),y:H-mB+22,"text-anchor":"middle","font-size":"12.5","font-weight":"600"});
+      lab.style.fill="var(--ink-2)";lab.textContent=g.short;s.appendChild(lab);
+      if(g.sub){var sub=svg("text",{x:cx.toFixed(1),y:H-mB+37,"text-anchor":"middle","font-size":"10"});sub.textContent=g.sub;s.appendChild(sub);}
+    });
+    var pad=groupW*0.16, barGap=2, barsW=groupW-pad*2, bw=(barsW-barGap*3)/4;
+    GEO.forEach(function(g,gi){
+      var gx=mL+gi*groupW+pad;
+      BRACKETS.forEach(function(b,bi){
+        var v=d[g.k][b.k], x=gx+bi*(bw+barGap), y=yScale(v), h=Math.max(1,(mT+ih)-y);
+        var rect=svg("rect",{"class":"bar-rect",x:x.toFixed(1),y:y.toFixed(1),width:bw.toFixed(1),
+          height:h.toFixed(1),rx:Math.min(4,bw/2),fill:COL[b.k]});
+        rect.setAttribute("stroke",SURF);rect.setAttribute("stroke-width","0.75");
+        (function(){rect.addEventListener("mouseenter",function(ev){showTip(tipBar(g,b,v),ev);});
+          rect.addEventListener("mousemove",moveTip);rect.addEventListener("mouseleave",hideTip);})();
+        s.appendChild(rect);
+      });
+    });
+    var yt=svg("text",{x:mL-30,y:mT-2,"class":"axis-title","text-anchor":"start"});
+    yt.textContent="share of "+stateB.measure+" ("+(isLog?"log":"linear")+")";
+    s.appendChild(yt);
+    host.appendChild(s);
+  }
+
+  // -------- line: x = bracket, series = country, smooth --------
+  function visibleCountries(){
+    if(stateB.country==="all")return GEO.map(function(g,i){return i;});
+    var idx=GEO.map(function(g){return g.k;}).indexOf(stateB.country);
+    return idx<0?[]:[idx];
+  }
+  // average value ($) held/earned per adult in a bracket, for the current measure
+  function valPA(gk,bk){
+    return (DATA[stateB.measure][gk][bk]/100/FRAC[bk])*(TOTALS[stateB.measure][gk]/ADULTS[gk]);
+  }
+  function niceMax(x){var p=Math.pow(10,Math.floor(Math.log10(x)));var f=x/p;var n=f<=1?1:f<=2?2:f<=5?5:10;return n*p;}
+  // one panel; scales=['linear'] | ['log'] | ['linear','log'] (overlay, dual axis). y = $ per adult.
+  function linePanel(scales){
+    var single=stateB.country!=="all";
+    var overlay=scales.length>1;
+    var isW=stateB.measure==="wealth";
+    var perYr=isW?"":"/yr";
+    var W=overlay?620:520,H=380,mT=overlay?32:20,mB=52;
+    var mL=54,mR=overlay?58:16;
+    var iw=W-mL-mR, ih=H-mT-mB;
+    var SURF=cv("--surface");
+    // scale bounds (dollars)
+    var maxVal=0;GEO.forEach(function(g){BRACKETS.forEach(function(b){maxVal=Math.max(maxVal,valPA(g.k,b.k));});});
+    var LINMAX=niceMax(maxVal), LOGLO=100, LOGHI=isW?1e8:1e7;
+    var s=svg("svg",{viewBox:"0 0 "+W+" "+H,"class":"chart-svg",role:"img",
+      "aria-label":"Line chart of "+stateB.measure+" per adult by bracket, one line per country, "+scales.join(" and ")+" scale"});
+    function mk(mode){return function(v){
+      if(mode==="log"){var lo=Math.log10(LOGLO),hi=Math.log10(LOGHI);return mT+ih-(Math.log10(Math.max(v,LOGLO))-lo)/(hi-lo)*ih;}
+      return mT+ih-(Math.min(v,LINMAX)/LINMAX)*ih;
+    };}
+    function logTicks(hi){var t=[];for(var e=2;e<=Math.log10(hi)+0.001;e++)t.push(Math.pow(10,e));return t;}
+    function linTicks(){var t=[];for(var i=0;i<=4;i++)t.push(LINMAX*i/4);return t;}
+    var yL=mk(scales[0]);
+    var ticks0=scales[0]==="log"?logTicks(LOGHI):linTicks();
+    var grid=svg("g",{"class":"grid"});
+    ticks0.forEach(function(t){var y=yL(t);
+      grid.appendChild(svg("line",{x1:mL,y1:y,x2:W-mR,y2:y}));
+      var tx=svg("text",{x:mL-8,y:y+3,"text-anchor":"end","font-size":"10.5"});tx.textContent=fmtUSD(t);grid.appendChild(tx);});
+    s.appendChild(grid);
+    s.appendChild(svg("line",{x1:mL,y1:mT+ih,x2:W-mR,y2:mT+ih,"class":"axisln"}));
+    var yR=null;
+    if(overlay){
+      yR=mk(scales[1]);
+      logTicks(LOGHI).forEach(function(t){var y=yR(t);
+        var tx=svg("text",{x:W-mR+8,y:y+3,"text-anchor":"start","font-size":"10.5"});tx.textContent=fmtUSD(t);s.appendChild(tx);});
+    }
+    var xstep=iw/(BRACKETS.length-1);
+    function xAt(bi){return mL+bi*xstep;}
+    BRACKETS.forEach(function(b,bi){
+      var lab=svg("text",{x:xAt(bi).toFixed(1),y:H-mB+22,"text-anchor":"middle","font-size":"12","font-weight":"600"});
+      lab.style.fill="var(--ink-2)";lab.textContent=b.short;s.appendChild(lab);
+    });
+    // axis titles
+    if(overlay){
+      var yt=svg("text",{x:mL-38,y:12,"class":"axis-title","text-anchor":"start"});yt.textContent="linear $"+perYr;s.appendChild(yt);
+      var yt2=svg("text",{x:W-mR-2,y:12,"class":"axis-title","text-anchor":"end"});yt2.textContent="log $"+perYr;s.appendChild(yt2);
+    }else{
+      var yt3=svg("text",{x:mL-46,y:mT-6,"class":"axis-title","text-anchor":"start"});
+      yt3.textContent=(isW?"wealth":"income")+" / adult"+perYr;s.appendChild(yt3);
+    }
+    visibleCountries().forEach(function(ci){
+      var g=GEO[ci], color=countryColor(ci);
+      scales.forEach(function(mode,si){
+        var yFn=si===0?yL:yR;
+        var pts=BRACKETS.map(function(b,bi){var val=valPA(g.k,b.k);return {x:xAt(bi),y:yFn(val),b:b,v:DATA[stateB.measure][g.k][b.k],val:val};});
+        var path=svg("path",{d:smoothPath(pts),fill:"none",stroke:color,
+          "stroke-width":single?"3":"2.4","stroke-linejoin":"round","stroke-linecap":"round"});
+        if(si===1)path.setAttribute("stroke-dasharray","5 4");
+        path.setAttribute("opacity",si===1?"0.85":"1");
+        s.appendChild(path);
+        pts.forEach(function(p){
+          var c=svg("circle",{cx:p.x.toFixed(1),cy:p.y.toFixed(1),r:single?"5":"4",
+            fill:si===1?SURF:color,stroke:si===1?color:SURF,"stroke-width":"2"});
+          (function(){c.addEventListener("mouseenter",function(ev){showTip(tipCountry(g,p.b,p.v,color),ev);});
+            c.addEventListener("mousemove",moveTip);c.addEventListener("mouseleave",hideTip);})();
+          s.appendChild(c);
+          if(single&&si===0&&!overlay){
+            var t=svg("text",{x:p.x.toFixed(1),y:(p.y-11).toFixed(1),"text-anchor":"middle","font-size":"11","font-weight":"700"});
+            t.style.fill="var(--ink)";t.textContent=fmtUSD(p.val);s.appendChild(t);
+          }
+        });
+      });
+    });
+    return s;
+  }
+  function renderLine(host){
+    if(stateB.view==="side"){
+      var wrap=el("div",{"class":"panels"});
+      [["Linear",["linear"]],["Logarithmic",["log"]]].forEach(function(p){
+        var col=el("div");col.appendChild(el("p",{"class":"panel-h"},[document.createTextNode(p[0])]));
+        col.appendChild(linePanel(p[1]));wrap.appendChild(col);
+      });
+      host.appendChild(wrap);
+    } else if(stateB.view==="overlay"){
+      host.appendChild(linePanel(["linear","log"]));
+    } else {
+      host.appendChild(linePanel([stateB.view]));
+    }
+  }
+
+  // ---------------- CHART C: dumbbells wealth vs income ----------------
+  function renderC(){
+    var host=document.getElementById("chartC");host.innerHTML="";
+    var panels=[{k:"t10",title:"Top 10% share"},{k:"b50",title:"Bottom 50% share"}];
+    var CW=cv("--wealth"),CI=cv("--income");
+    var grid=el("div");grid.style.display="grid";grid.style.gridTemplateColumns="1fr 1fr";grid.style.gap="28px";
+    if(window.matchMedia("(max-width:720px)").matches)grid.style.gridTemplateColumns="1fr";
+    panels.forEach(function(p){
+      var W=440,rowH=34,mT=34,mB=20,mL=88,mR=24;
+      var H=mT+GEO.length*rowH+mB, iw=W-mL-mR, xMax=80;
+      function xs(v){return mL+(v/xMax)*iw;}
+      var s=svg("svg",{viewBox:"0 0 "+W+" "+H,"class":"chart-svg",role:"img",
+        "aria-label":p.title+": wealth versus income share by geography"});
+      // title
+      var tt=svg("text",{x:mL,y:16,"font-size":"13","font-weight":"700"});tt.style.fill="var(--ink)";tt.textContent=p.title;s.appendChild(tt);
+      // x gridlines
+      var grd=svg("g",{"class":"grid"});
+      [0,20,40,60,80].forEach(function(t){var x=xs(t);
+        grd.appendChild(svg("line",{x1:x,y1:mT-6,x2:x,y2:H-mB}));
+        var lx=svg("text",{x:x,y:H-mB+13,"text-anchor":"middle","font-size":"10"});lx.textContent=t+"%";grd.appendChild(lx);});
+      s.appendChild(grd);
+      GEO.forEach(function(g,i){
+        var cy=mT+i*rowH+rowH/2;
+        var wv=DATA.wealth[g.k][p.k], iv=DATA.income[g.k][p.k];
+        var xw=xs(wv), xi=xs(iv);
+        // name
+        var nm=svg("text",{x:mL-12,y:cy+4,"text-anchor":"end","font-size":"12","font-weight":"600"});
+        nm.style.fill="var(--ink-2)";nm.textContent=g.short;s.appendChild(nm);
+        // connector
+        s.appendChild(svg("line",{"class":"dumb-line",x1:Math.min(xw,xi),y1:cy,x2:Math.max(xw,xi),y2:cy}));
+        // dots (income first under, wealth over)
+        var di=svg("circle",{"class":"dumb-dot",cx:xi,cy:cy,r:6,fill:CI});
+        var dw=svg("circle",{"class":"dumb-dot",cx:xw,cy:cy,r:6,fill:CW});
+        var hit=svg("rect",{x:mL-4,y:cy-rowH/2,width:iw+8,height:rowH,fill:"transparent"});
+        (function(){hit.addEventListener("mouseenter",function(ev){
+          var gap=(wv-iv); var gsign=gap>=0?"+":"";
+          var frac=FRAC[p.k];
+          var wpa=wv/100*TOTALS.wealth[g.k]/(ADULTS[g.k]*frac);
+          var ipa=iv/100*TOTALS.income[g.k]/(ADULTS[g.k]*frac);
+          showTip("<div class='tt'>"+g.name+" · "+p.title+"</div>"+
+            "<div class='tr'><span><span class='tsw' style='background:var(--wealth)'></span>Wealth</span><b>"+fmt(wv)+" · "+fmtUSD(wpa)+"/adult</b></div>"+
+            "<div class='tr'><span><span class='tsw' style='background:var(--income)'></span>Income</span><b>"+fmt(iv)+" · "+fmtUSD(ipa)+"/adult·yr</b></div>"+
+            "<div class='tr'><span>Wealth − income</span><b>"+gsign+fmt(Math.abs(gap)).replace('%','')+" pts</b></div>",ev);});
+          hit.addEventListener("mousemove",moveTip);hit.addEventListener("mouseleave",hideTip);})();
+        s.appendChild(di);s.appendChild(dw);s.appendChild(hit);
+      });
+      var cell=el("div");cell.appendChild(s);grid.appendChild(cell);
+    });
+    host.appendChild(grid);
+  }
+
+  // ---------------- DATA TABLE ----------------
+  function buildTable(){
+    var t=document.getElementById("dataTable");
+    var head="<thead><tr><th rowspan='2'>Geography</th>"+
+      "<th colspan='4'>Wealth share</th><th colspan='4'>Income share</th></tr>"+
+      "<tr><th>Btm 50</th><th>Mid 40</th><th>Top 10</th><th>Top 1</th>"+
+      "<th>Btm 50</th><th>Mid 40</th><th>Top 10</th><th>Top 1</th></tr></thead>";
+    var body="<tbody>";
+    GEO.forEach(function(g){var w=DATA.wealth[g.k],inc=DATA.income[g.k];
+      body+="<tr><th scope='row'>"+g.name+"</th>"+
+        "<td>"+w.b50+"</td><td>"+w.m40+"</td><td>"+w.t10+"</td><td>"+w.t1+"</td>"+
+        "<td>"+inc.b50+"</td><td>"+inc.m40+"</td><td>"+inc.t10+"</td><td>"+inc.t1+"</td></tr>";});
+    body+="</tbody>";
+    t.innerHTML=t.querySelector("caption").outerHTML+head+body;
+  }
+
+  // ---------------- WIRING ----------------
+  function wireSeg(id,attr,cb){
+    var seg=document.getElementById(id);
+    seg.querySelectorAll("button").forEach(function(btn){
+      btn.addEventListener("click",function(){
+        seg.querySelectorAll("button").forEach(function(b){b.setAttribute("aria-pressed","false");});
+        btn.setAttribute("aria-pressed","true");cb(btn.getAttribute(attr));});
+    });
+  }
+  // show/hide control groups by chart type; swap the legend
+  function toggleControls(){
+    var line=stateB.type==="line";
+    document.querySelectorAll("[data-when]").forEach(function(elm){
+      var w=elm.getAttribute("data-when");
+      elm.style.display=(w==="both"||(w==="line")===line)?"":"none";
+    });
+    var legB=document.getElementById("legendB");
+    if(line){legB.innerHTML="";legB.style.display="none";}
+    else{legB.style.display="";bracketLegend(legB);}
+  }
+  function updateCapB(){
+    var cap=document.getElementById("capB");
+    if(stateB.type==="bars"){
+      cap.innerHTML="Each cluster shows one country's four brackets ("+stateB.measure+"). Bottom-50% values are easier to compare on the logarithmic view.";
+    }else{
+      var who=stateB.country==="all"?"All countries are shown as smoothed curves":("Showing "+(GEO.filter(function(g){return g.k===stateB.country;})[0]||{name:""}).name+" only");
+      var scaleTxt=stateB.view==="side"?"Linear and logarithmic panels are shown side by side."
+        :stateB.view==="overlay"?"Linear (solid, left axis) and logarithmic (dashed, right axis) are overlaid on one plot."
+        :(stateB.view==="log"?"Logarithmic":"Linear")+" scale.";
+      var unit=stateB.measure==="wealth"?"average wealth per adult":"average income per adult per year";
+      cap.innerHTML=who+", plotting <b>"+unit+"</b> (US$, ≈2021) across the four brackets. "+scaleTxt+" The range spans several orders of magnitude, so a logarithmic axis shows every bracket at once. Switch Type to Bars for the share-of-total view.";
+    }
+  }
+  // build country filter chips (double as the line-view legend)
+  function buildChips(){
+    var host=document.getElementById("segB_c");host.innerHTML="";
+    function chip(key,label,color){
+      var b=el("button",{"class":"chip","data-c":key,"aria-pressed":key===stateB.country?"true":"false"});
+      if(color){var dot=el("span",{"class":"cdot"});dot.style.background=color;b.appendChild(dot);}
+      b.appendChild(document.createTextNode(label));
+      b.addEventListener("click",function(){
+        stateB.country=key;
+        host.querySelectorAll(".chip").forEach(function(c){c.setAttribute("aria-pressed","false");});
+        b.setAttribute("aria-pressed","true");renderB();
+      });
+      return b;
+    }
+    host.appendChild(chip("all","All countries",null));
+    GEO.forEach(function(g,i){host.appendChild(chip(g.k,g.name,countryColor(i)));});
+  }
+
+  bracketLegend(document.getElementById("legendA"));
+  measureLegend(document.getElementById("legendC"));
+  wireSeg("segA","data-m",function(m){stateA.measure=m;renderA();});
+  wireSeg("segB_t","data-t",function(t){stateB.type=t;toggleControls();renderB();});
+  wireSeg("segB_m","data-m",function(m){stateB.measure=m;renderB();});
+  wireSeg("segB_s","data-s",function(sv){stateB.scale=sv;renderB();});
+  wireSeg("segB_v","data-v",function(v){stateB.view=v;renderB();});
+  buildChips();
+  toggleControls();
+
+  renderA();renderB();renderC();buildTable();
+
+  // re-render on theme flip so theme-dependent colors refresh in SVG
+  var mo=new MutationObserver(function(){buildChips();renderA();renderB();renderC();});
+  mo.observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+  window.addEventListener("resize",function(){renderC();});
+})();
+</script>
+</body>
+</html>
