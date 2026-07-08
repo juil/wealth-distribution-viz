@@ -9,6 +9,24 @@ Sub-Saharan Africa, and the world as a whole.
 [`index.html`](index.html) directly in any modern browser. No build step, no
 dependencies, no network calls; everything (data, charts, styling) is inline.
 
+## Preview
+
+**The wealth ladder** — average wealth per adult by bracket, log scale, one line
+per country (the interactive version toggles to bars, income, and other scales):
+
+![The wealth ladder: average wealth per adult by bracket, log scale, seven countries](docs/wealth-ladder.png)
+
+**Four brackets, one hundred percent** — each country's total wealth split across
+the bottom 50%, middle 40%, top 10%, and top 1% (a subset of the top 10%):
+
+![Four brackets, one hundred percent: 100% stacked bars of wealth share by country](docs/four-brackets.png)
+
+**Wealth compared with income** — for each geography, the group's wealth share
+(blue) against its income share (orange); the top 10% own more than they earn,
+the bottom 50% earn more than they own:
+
+![Dumbbell chart: wealth share vs. income share for the top 10% and bottom 50%](docs/wealth-vs-income.png)
+
 ## What's in it
 
 - **The wealth ladder** — a line/bar chart of each group's *average dollars per
